@@ -15,7 +15,7 @@
     --display: 'Space Grotesk', sans-serif;
     --body: 'Inter', sans-serif;
     --mono: 'IBM Plex Mono', monospace;
-    --maxw: 1180px;
+    --maxw: 1280px;
     --radius: 0px;
   }
 
@@ -51,7 +51,7 @@
   img,svg{display:block; max-width:100%;}
   ul{list-style:none;}
 
-  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 32px; position:relative; z-index:1;}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 20px; position:relative; z-index:1;}
 
   ::selection{background:var(--mint); color:#04110E;}
 
@@ -186,7 +186,7 @@
   nav{
     max-width:var(--maxw);
     margin:0 auto;
-    padding:0 32px;
+    padding:0 20px;
     height:76px;
     display:flex;
     align-items:center;
@@ -836,6 +836,18 @@
     background:rgba(9,12,19,0.96);
     border-top:1px solid var(--line);
     padding:112px 0 32px;
+  }
+  .site-footer::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:64px 64px;
+    opacity:0.5;
   }
   .site-footer .sheet-frame{
     position:absolute;

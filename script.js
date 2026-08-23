@@ -42,6 +42,6 @@ if (contactForm) {
       `Name: ${name}\nEmail: ${email}\nProject type: ${type}\n\nBusiness details:\n${message}`
     );
 
-    window.location.href = `mailto:hello@anchorpoint.studio?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:hello@design2deploy.com?subject=${subject}&body=${body}`;
   });
 }
