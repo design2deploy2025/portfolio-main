@@ -983,3 +983,76 @@
     .tb-cell{ border-right:none; }
     .titleblock-foot{ flex-direction:column; align-items:flex-start; }
   }
+
+  /* Tablet adjustments */
+  @media (max-width:1024px){
+    nav{ padding:0 16px; height:68px; }
+    .wrap{ padding:0 16px; }
+    .hero{ padding:120px 0 80px; }
+    .hero h1{ font-size:clamp(34px, 6vw, 48px); }
+    .hero-grid{ grid-template-columns:1fr; gap:28px; }
+    .blueprint{ box-shadow:none; }
+    .sheet{ padding:64px 0; }
+    .section-head{ margin-bottom:36px; }
+    /* Services grid: 2 columns on tablet */
+    .services-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px; }
+  }
+
+  /* Mobile navigation and layout tweaks */
+  @media (max-width:720px){
+    .nav-toggle{ display:flex; }
+    .nav-links{
+      display:none;
+      position:fixed;
+      top:76px;
+      right:20px;
+      width:calc(100% - 40px);
+      max-width:360px;
+      background:var(--surface);
+      border:1px solid var(--line);
+      padding:18px;
+      flex-direction:column;
+      gap:12px;
+      z-index:150;
+      box-shadow:0 14px 40px rgba(0,0,0,0.6);
+    }
+    .nav-links.open{ display:flex; }
+    .nav-links a{ padding:10px 6px; color:var(--text); font-size:16px; }
+    .nav-right .nav-cta{ display:none; }
+
+    /* Stack hero content and simplify visuals */
+    .hero{ padding:72px 0 48px; }
+    .hero-grid{ grid-template-columns:1fr; }
+    .blueprint{ display:block; width:100%; }
+    .blueprint svg{ height:auto; max-height:260px; }
+    .hero p.lead{ max-width:100%; font-size:15px; }
+    .section-head h2{ font-size:28px; }
+    .sheet{ padding:48px 0; }
+    .wrap{ padding:0 16px; }
+
+    /* Contact form and pricing stacks */
+    .contact-grid{ grid-template-columns:1fr; }
+    .pricing-grid{ grid-template-columns:1fr; }
+
+    /* Services grid: single column on small screens */
+    .services-grid{ grid-template-columns:1fr; gap:18px; }
+    .service-panel{ padding:28px; }
+    .service-panel h3{ font-size:20px; }
+    .service-panel > p{ max-width:100%; }
+
+    /* Footer simplifications */
+    .footer-grid{ grid-template-columns:1fr; }
+    .titleblock-grid{ grid-template-columns:1fr; }
+  }
+
+  /* Smaller phones */
+  @media (max-width:420px){
+    body{ font-size:15px; }
+    nav{ height:64px; }
+    .logo{ font-size:16px; }
+    .hero h1{ font-size:28px; }
+    .btn{ padding:10px 14px; font-size:13px; }
+    .btn-lg{ padding:12px 18px; }
+    .sheet-label{ left:18px; }
+    .wrap{ padding:0 12px; }
+  }
