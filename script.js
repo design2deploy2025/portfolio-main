@@ -25,3 +25,23 @@ if ('IntersectionObserver' in window) {
 } else {
   revealEls.forEach(el => el.classList.add('in'));
 }
+
+const contactForm = document.getElementById('contactForm');
+if (contactForm) {
+  contactForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+
+    const formData = new FormData(contactForm);
+    const name = (formData.get('name') || '').toString().trim();
+    const email = (formData.get('email') || '').toString().trim();
+    const type = (formData.get('type') || '').toString().trim();
+    const message = (formData.get('message') || '').toString().trim();
+
+    const subject = encodeURIComponent('New project inquiry');
+    const body = encodeURIComponent(
+      `Name: ${name}\nEmail: ${email}\nProject type: ${type}\n\nBusiness details:\n${message}`
+    );
+
+    window.location.href = `mailto:hello@anchorpoint.studio?subject=${subject}&body=${body}`;
+  });
+}
