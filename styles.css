@@ -266,7 +266,7 @@
 
   .nav-toggle{
     display:none;
-    width:36px; height:36px;
+    width:42px; height:42px;
     border:1px solid var(--line-strong);
     border-radius:0;
     background:transparent;
@@ -274,7 +274,12 @@
     align-items:center;
     justify-content:center;
     cursor:pointer;
+    transition:border-color .2s ease, color .2s ease, transform .2s ease;
+    flex-shrink:0;
   }
+  .nav-toggle:hover{ border-color:var(--mint); color:var(--mint); }
+  .nav-toggle svg{ width:18px; height:18px; }
+  .nav-toggle svg path{ stroke:currentColor; stroke-width:1.5; stroke-linecap:round; }
 
   .hero{
     padding:168px 0 120px;
@@ -1001,52 +1006,52 @@
   /* Mobile navigation and layout tweaks */
   @media (max-width:720px){
     .nav-toggle{ display:flex; }
-    /* Off-canvas drawer for mobile nav */
     .nav-links{
       display:flex;
       position:fixed;
       top:0;
       right:0;
       height:100vh;
-      width:320px;
-      max-width:80%;
-      background:var(--surface);
+      width:100%;
+      background:rgba(16,24,42,0.98);
       border-left:1px solid var(--line);
-      padding:56px 16px 24px 16px;
+      padding:72px 18px 24px;
       flex-direction:column;
-      gap:12px;
+      gap:4px;
       z-index:150;
-      box-shadow: -8px 0 24px rgba(0,0,0,0.6);
-      transform:translateX(100%);
+      box-shadow:-12px 0 30px rgba(0,0,0,0.5);
+      transform:translateX(105%);
       transition:transform .32s ease;
-      -webkit-transform:translateX(100%);
-      /* keep accessible when off-canvas */
       will-change:transform;
     }
-    .nav-links.open{ transform:translateX(0); -webkit-transform:translateX(0); }
-    .nav-links a{ padding:12px 8px; color:var(--text); font-size:17px; }
-    /* Full-width drawer on very small phones */
-    @media (max-width:420px){ .nav-links{ width:100%; max-width:100%; } }
+    .nav-links.open{ transform:translateX(0); }
+    .nav-links a{
+      padding:14px 10px;
+      color:var(--text);
+      font-size:17px;
+      border-bottom:1px solid var(--line);
+    }
+    .nav-links a:last-child{ border-bottom:none; }
+    .nav-links a::after{ display:none; }
 
-    /* overlay shown when nav is open */
     .nav-overlay{
       position:fixed;
       inset:0;
-      background:rgba(0,0,0,0.45);
+      background:rgba(2,6,23,0.6);
       z-index:140;
       opacity:0;
       transition:opacity .25s ease;
       pointer-events:none;
+      display:block;
     }
     .nav-overlay.show{ opacity:1; pointer-events:auto; }
 
-    /* Close button inside drawer */
     .nav-close{
       position:absolute;
-      top:12px;
-      right:12px;
-      width:44px;
-      height:44px;
+      top:14px;
+      right:14px;
+      width:42px;
+      height:42px;
       display:flex;
       align-items:center;
       justify-content:center;
@@ -1057,12 +1062,12 @@
       z-index:160;
     }
     .nav-close:hover{ border-color:var(--mint); color:var(--mint); }
+    .nav-close svg{ width:18px; height:18px; }
+    .nav-close svg path{ stroke:currentColor; stroke-width:1.5; stroke-linecap:round; }
 
-    /* prevent background scroll when nav open */
     body.nav-open{ overflow:hidden; }
     .nav-right .nav-cta{ display:none; }
 
-    /* Stack hero content and simplify visuals */
     .hero{ padding:72px 0 48px; }
     .hero-grid{ grid-template-columns:1fr; }
     .blueprint{ display:block; width:100%; }
@@ -1071,30 +1076,8 @@
     .section-head h2{ font-size:28px; }
     .sheet{ padding:48px 0; }
     .wrap{ padding:0 16px; }
-
-    /* Contact form and pricing stacks */
-    .contact-grid{ grid-template-columns:1fr; }
-    .pricing-grid{ grid-template-columns:1fr; }
-
-    /* Services grid: single column on small screens */
-    .services-grid{ grid-template-columns:1fr; gap:18px; }
-    .service-panel{ padding:28px; }
-    .service-panel h3{ font-size:20px; }
-    .service-panel > p{ max-width:100%; }
-
-    /* Footer simplifications */
-    .footer-grid{ grid-template-columns:1fr; }
-    .titleblock-grid{ grid-template-columns:1fr; }
   }
 
-  /* Smaller phones */
-  @media (max-width:420px){
-    body{ font-size:15px; }
-    nav{ height:64px; }
-    .logo{ font-size:16px; }
-    .hero h1{ font-size:28px; }
-    .btn{ padding:10px 14px; font-size:13px; }
-    .btn-lg{ padding:12px 18px; }
-    .sheet-label{ left:18px; }
-    .wrap{ padding:0 12px; }
+  @media (min-width:721px){
+    .nav-overlay, .nav-close{ display:none !important; }
   }

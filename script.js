@@ -2,76 +2,168 @@
 const navToggle = document.getElementById('navToggle');
 const navLinks = document.getElementById('navLinks');
 let navOverlay = null;
+let lastFocusedElement = null;
 
-function createOverlay(){
+function getHamburgerIcon() {
+  return `
+    <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path d="M2 5H16M2 9H16M2 13H16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>
+  `;
+}
+
+function getCloseIcon() {
+  return `
+    <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path d="M4 4L14 14M14 4L4 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  `;
+}
+
+function syncNavToggle(isOpen) {
+  if (!navToggle) return;
+  navToggle.innerHTML = isOpen ? getCloseIcon() : getHamburgerIcon();
+  navToggle.setAttribute('aria-expanded', String(isOpen));
+  navToggle.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Toggle navigation');
+  navToggle.classList.toggle('is-open', isOpen);
+}
+
+function ensureDrawerCloseButton() {
+  if (!navLinks || navLinks.querySelector('.nav-close')) return;
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'nav-close';
+  closeBtn.setAttribute('aria-label', 'Close navigation');
+  closeBtn.innerHTML = getCloseIcon();
+  closeBtn.addEventListener('click', closeNav);
+  navLinks.appendChild(closeBtn);
+}
+
+function removeDrawerCloseButton() {
+  if (!navLinks) return;
+  const closeBtn = navLinks.querySelector('.nav-close');
+  if (closeBtn) closeBtn.remove();
+}
+
+function createOverlay() {
   if (navOverlay) return navOverlay;
-  const o = document.createElement('div');
-  o.className = 'nav-overlay';
-  o.id = 'navOverlay';
-  o.addEventListener('click', closeNav);
-  document.body.appendChild(o);
-  navOverlay = o;
-  return navOverlay;
+  const overlay = document.createElement('div');
+  overlay.className = 'nav-overlay';
+  overlay.id = 'navOverlay';
+  overlay.setAttribute('aria-hidden', 'true');
+  overlay.addEventListener('click', closeNav);
+  document.body.appendChild(overlay);
+  navOverlay = overlay;
+  return overlay;
 }
 
-function openNav(){
+function openNav() {
+  if (!navToggle || !navLinks) return;
+
+  lastFocusedElement = document.activeElement;
   navLinks.classList.add('open');
-  navToggle.setAttribute('aria-expanded', 'true');
-  const o = createOverlay();
-  // allow CSS transition
-  requestAnimationFrame(() => o.classList.add('show'));
+  document.body.classList.add('nav-open');
+  syncNavToggle(true);
+
+  const overlay = createOverlay();
+  requestAnimationFrame(() => overlay.classList.add('show'));
 }
 
-function closeNav(){
-  navLinks.classList.remove('open');
-  navToggle.setAttribute('aria-expanded', 'false');
-  if (navOverlay){
-  let _savedFocus = null;
+function closeNav() {
+  if (!navToggle || !navLinks) return;
 
+  navLinks.classList.remove('open');
+  document.body.classList.remove('nav-open');
+  syncNavToggle(false);
+
+  if (navOverlay) {
     navOverlay.classList.remove('show');
-    // remove after transition
-    setTimeout(() => { if (navOverlay && navOverlay.parentNode) navOverlay.parentNode.removeChild(navOverlay); navOverlay = null; }, 260);
+    setTimeout(() => {
+      if (navOverlay && navOverlay.parentNode) {
+        navOverlay.parentNode.removeChild(navOverlay);
+      }
+      navOverlay = null;
+    }, 260);
+  }
+
+  if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+    lastFocusedElement.focus();
   }
 }
 
-if (navToggle && navLinks){
+if (navToggle && navLinks) {
+  syncNavToggle(false);
+
+  if (window.innerWidth <= 720) {
+    ensureDrawerCloseButton();
+  }
+
   navToggle.addEventListener('click', () => {
-    if (navLinks.classList.contains('open')) closeNav(); else openNav();
+    if (navLinks.classList.contains('open')) {
+      closeNav();
+    } else {
+      openNav();
+    }
   });
-  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => closeNav()));
+
+  navLinks.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', closeNav);
+  });
 }
-    // save focus
-    _savedFocus = document.activeElement;
+
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 720) {
+    closeNav();
+    removeDrawerCloseButton();
+  } else {
+    ensureDrawerCloseButton();
+  }
+});
+
+document.addEventListener('keydown', (event) => {
+  if (!navLinks || !navLinks.classList.contains('open')) return;
+
+  if (event.key === 'Escape') {
+    closeNav();
+    return;
+  }
+
+  if (event.key === 'Tab') {
+    const focusable = Array.from(
+      navLinks.querySelectorAll('a, button, input, select, textarea')
+    ).filter((element) => !element.disabled && element.offsetParent !== null);
+
+    if (focusable.length === 0) return;
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+});
 
 // scroll reveal
 const revealEls = document.querySelectorAll('.reveal');
 if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver((entries) => {
-    // add close button if missing
-    if (!navLinks.querySelector('.nav-close')){
-      const btn = document.createElement('button');
-      btn.className = 'nav-close';
-      btn.setAttribute('aria-label', 'Close navigation');
-      btn.innerHTML = '✕';
-      btn.addEventListener('click', closeNav);
-      navLinks.appendChild(btn);
-    }
-    // focus first link for keyboard users
-    const focusable = navLinks.querySelectorAll('a,button,input,select,textarea');
-    if (focusable.length) focusable[0].focus();
-    entries.forEach(entry => {
+    entries.forEach((entry) => {
       if (entry.isIntersecting) {
         entry.target.classList.add('in');
         io.unobserve(entry.target);
       }
-    document.body.classList.remove('nav-open');
     });
   }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
-  revealEls.forEach(el => io.observe(el));
+
+  revealEls.forEach((el) => io.observe(el));
 } else {
-  revealEls.forEach(el => el.classList.add('in'));
-    // restore focus
-    if (_savedFocus && typeof _savedFocus.focus === 'function') _savedFocus.focus();
+  revealEls.forEach((el) => el.classList.add('in'));
 }
 
 const contactForm = document.getElementById('contactForm');
@@ -80,27 +172,6 @@ if (contactForm) {
     event.preventDefault();
 
     const formData = new FormData(contactForm);
-
-  // keyboard handling: Escape to close and simple focus trap
-  document.addEventListener('keydown', (e) => {
-    if (!navLinks) return;
-    if (e.key === 'Escape' && navLinks.classList.contains('open')){
-      closeNav();
-      return;
-    }
-    if (!navLinks.classList.contains('open')) return;
-    if (e.key === 'Tab'){
-      const focusable = Array.from(navLinks.querySelectorAll('a,button,input,select,textarea')).filter(n => !n.disabled && n.offsetParent !== null);
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (e.shiftKey && document.activeElement === first){
-        e.preventDefault(); last.focus();
-      } else if (!e.shiftKey && document.activeElement === last){
-        e.preventDefault(); first.focus();
-      }
-    }
-  });
     const name = (formData.get('name') || '').toString().trim();
     const email = (formData.get('email') || '').toString().trim();
     const type = (formData.get('type') || '').toString().trim();
