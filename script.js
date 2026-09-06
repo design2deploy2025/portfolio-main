@@ -168,20 +168,96 @@ if ('IntersectionObserver' in window) {
 
 const contactForm = document.getElementById('contactForm');
 if (contactForm) {
-  contactForm.addEventListener('submit', (event) => {
+  contactForm.addEventListener('submit', async (event) => {
     event.preventDefault();
+
+    const submitBtn = contactForm.querySelector('button[type="submit"]');
+    const originalBtnText = submitBtn.textContent;
+    
+    // Show loading state
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending...';
 
     const formData = new FormData(contactForm);
     const name = (formData.get('name') || '').toString().trim();
     const email = (formData.get('email') || '').toString().trim();
-    const type = (formData.get('type') || '').toString().trim();
     const message = (formData.get('message') || '').toString().trim();
 
-    const subject = encodeURIComponent('New project inquiry');
-    const body = encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\nProject type: ${type}\n\nBusiness details:\n${message}`
-    );
+    // Validate form fields
+    if (!name || !email || !message) {
+      showFormMessage(contactForm, 'Please fill in all fields.', false);
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalBtnText;
+      return;
+    }
 
-    window.location.href = `mailto:hello@design2deploy.com?subject=${subject}&body=${body}`;
+    // Submit to Google Sheets
+    try {
+      const result = await submitToGoogleSheets({ name, email, message });
+      
+      if (result.success) {
+        showFormMessage(contactForm, 'Thank you! We received your message and will reply within 1 business day.', true);
+        resetFormFields(contactForm);
+      } else {
+        showFormMessage(contactForm, result.message, false);
+      }
+    } catch (error) {
+      console.error('Form submission error:', error);
+      showFormMessage(contactForm, 'An error occurred. Please try again.', false);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalBtnText;
+    }
   });
+}
+
+// Import Google Sheets integration functions
+async function submitToGoogleSheets(formData) {
+  const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzthcmGVS1Yt-9YJTOvOhFzvYoWlSw_YYjsIXZqnsNjsB3ds3s26MCpISC8wenW8i8f/exec';
+  
+  try {
+    const response = await fetch(GOOGLE_APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        name: formData.name,
+        email: formData.email,
+        message: formData.message,
+        timestamp: new Date().toISOString(),
+      }),
+    });
+
+    return { success: true, message: 'Form submitted successfully!' };
+  } catch (error) {
+    console.error('Error submitting to Google Sheets:', error);
+    return { success: false, message: 'Error submitting form. Please try again.' };
+  }
+}
+
+function showFormMessage(form, message, isSuccess) {
+  const existingMessage = form.querySelector('.form-message');
+  if (existingMessage) {
+    existingMessage.remove();
+  }
+
+  const messageEl = document.createElement('div');
+  messageEl.className = `form-message ${isSuccess ? 'success' : 'error'}`;
+  messageEl.textContent = message;
+  messageEl.setAttribute('role', 'alert');
+
+  const submitBtn = form.querySelector('button[type="submit"]');
+  submitBtn.parentNode.insertBefore(messageEl, submitBtn);
+
+  if (isSuccess) {
+    setTimeout(() => {
+      messageEl.remove();
+    }, 5000);
+  }
+}
+
+function resetFormFields(form) {
+  form.reset();
 }
