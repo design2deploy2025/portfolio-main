@@ -577,7 +577,7 @@
   }
   .process-item{
     display:grid;
-    grid-template-columns:110px 1fr 1fr;
+    grid-template-columns:160px 1fr 1fr;
     gap:20px;
     padding:24px 0;
     border-top:1px solid var(--line);
@@ -932,7 +932,7 @@
   }
   .titleblock-grid{
     display:grid;
-    grid-template-columns:2fr repeat(4, minmax(0, 1fr));
+    grid-template-columns:2fr repeat(2, minmax(0, 1fr));
     border:1px solid var(--line);
     background:rgba(16,24,42,0.6);
   }
